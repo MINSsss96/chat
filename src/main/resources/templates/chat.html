@@ -1,0 +1,126 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <title>Chat Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    #chat { height: 300px; overflow:auto; border:1px solid #ddd; padding:8px; margin-bottom:10px; }
+    input[readonly] { background-color:#eee; border:1px solid #ccc; padding:3px 5px; width:120px; }
+    #messageInput { width:60%; padding:5px; }
+  </style>
+</head>
+<body>
+
+<h3>Simple Chat</h3>
+
+<div>
+  Username: <input id="username" readonly th:value="${username}">
+  Nickname: <input id="nickname" readonly th:value="${nickname}">
+  <button id="connectBtn">Connect</button>
+  <button id="disconnectBtn" disabled>Disconnect</button>
+</div>
+
+<hr>
+
+<div id="status">Not connected</div>
+<div id="chat"></div>
+
+<div>
+  <input id="messageInput" placeholder="메시지 입력">
+  <button id="sendBtn">Send</button>
+</div>
+
+<h4>Online Users</h4>
+<ul id="users"></ul>
+
+<script>
+  let stompClient = null;
+  const username = document.getElementById('username').value;
+  const nickname = document.getElementById('nickname').value;
+
+  function setStatus(s){ document.getElementById('status').innerText = s; }
+  function appendMsg(text){
+      const div=document.getElementById('chat');
+      const p=document.createElement('div');
+      p.innerText=text;
+      div.appendChild(p);
+      div.scrollTop = div.scrollHeight;
+  }
+
+  document.getElementById('connectBtn').addEventListener('click', () => {
+      const socket = new SockJS('/ws');
+      stompClient = Stomp.over(socket);
+      stompClient.debug = ()=>{};
+
+      stompClient.connect({}, frame => {
+          setStatus('Connected as '+username);
+          document.getElementById('connectBtn').disabled = true;
+          document.getElementById('disconnectBtn').disabled = false;
+
+          // 내 최근 메시지
+          stompClient.subscribe('/user/queue/recent', message => {
+              const payload = JSON.parse(message.body);
+              if(Array.isArray(payload)){
+                  payload.forEach(m => appendMsg(m.sender+': '+m.content));
+              } else {
+                  appendMsg(payload.sender+': '+payload.content);
+              }
+          });
+
+          // 전체 채팅
+          stompClient.subscribe('/topic/chat', message=>{
+              const m = JSON.parse(message.body);
+              appendMsg(m.sender+': '+m.content);
+          });
+
+          // 온라인 유저
+          stompClient.subscribe('/topic/online-users', message=>{
+              const users = JSON.parse(message.body);
+              const ul = document.getElementById('users');
+              ul.innerHTML='';
+              users.forEach(u=>{
+                  const li=document.createElement('li');
+                  li.innerText = u.nickname + ' (' + u.username + ')';
+                  ul.appendChild(li);
+              });
+          });
+
+          // 서버에 join 알림 (username 전달)
+          stompClient.send('/app/chat.join', {}, JSON.stringify({ username: username }));
+      }, err=>{
+          setStatus('연결 실패');
+          console.error(err);
+      });
+  });
+
+  document.getElementById('disconnectBtn').addEventListener('click', ()=>{
+      if(stompClient){
+          stompClient.send('/app/chat.leave', {}, JSON.stringify({}));
+          stompClient.disconnect(()=>{
+              setStatus('Disconnected');
+              document.getElementById('connectBtn').disabled=false;
+              document.getElementById('disconnectBtn').disabled=true;
+          });
+      }
+  });
+
+  document.getElementById('sendBtn').addEventListener('click', ()=>{
+      const text = document.getElementById('messageInput').value.trim();
+      if(!text) return;
+      const dto = {
+          sender: null, // 서버에서 nickname으로 채워줌
+          content: text,
+          roomId: 'main',
+          type: 'TALK',
+          senderUsername: username
+      };
+      stompClient.send('/app/chat.send', {}, JSON.stringify(dto));
+      document.getElementById('messageInput').value='';
+  });
+</script>
+
+</body>
+</html>

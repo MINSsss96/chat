@@ -1,0 +1,72 @@
+<!-- src/main/resources/templates/main/index.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      lang="ko">
+<head>
+    <meta charset="UTF-8"/>
+    <title>HIREHUB</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+          font-family: ui-sans-serif, system-ui;
+          max-width: 1160px;
+          margin: 0 auto;
+          padding: 24px;
+        }
+        header { margin-bottom: 24px; }
+        .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .card { border: 1px solid #eee; border-radius: 12px; padding: 12px; height: 180px; display: flex; flex-direction: column; }
+        .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+        .list li { display: flex; gap: 8px; margin: 10px 0; }
+        .chat { border: 1px solid #eee; border-radius: 12px; height: 260px; padding: 12px; display: flex; flex-direction: column; }
+        .chat .log { flex: 1; overflow: auto; border: 1px dashed #ddd; margin-bottom: 8px; padding: 8px; }
+        footer { margin-top: 40px; color: #777; text-align: center; }
+        a.btn { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<!-- ✅ Header Fragment 불러오기 -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<section>
+    <h3>모두가 주목하는 공고</h3>
+    <div class="cards">
+        <div class="card" th:each="i : ${#numbers.sequence(1,5)}">
+            <div style="font-weight:700">휴넷</div>
+            <div style="font-size:12px;color:#666">백엔드 신입/경력 모집</div>
+            <div style="font-size:12px;color:#999;margin-top:auto">- 11:05(수)</div>
+        </div>
+    </div>
+</section>
+
+<section class="layout">
+    <div>
+        <h3>인기 있는 게시물</h3>
+        <ul class="list">
+            <li th:each="i : ${#numbers.sequence(1,6)}">취업을 어떻게 하면 좋을까요?</li>
+        </ul>
+    </div>
+
+    <div>
+        <h3>실시간 채팅</h3>
+        <div class="chat">
+            <div class="log">
+                <div><b>익명 1234</b> : 안녕하세요 반갑습니다.</div>
+                <div><b>익명 1234</b> : 첨에 뭐부터요?</div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <input placeholder="메시지를 입력하세요." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"/>
+                <button class="btn">전송</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 HIREHUB — All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

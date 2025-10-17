@@ -1,0 +1,38 @@
+server:
+  port: 80
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/chatdb?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 1111
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # 테이블 자동 생성/업데이트
+    show-sql: true        # SQL 로그 출력
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  thymeleaf:
+    prefix: classpath:/templates/  # 템플릿 파일 경로 설정
+    suffix: .html                  # 파일 확장자
+    mode: HTML                     # 템플릿 모드 (HTML로 설정)
+    encoding: UTF-8                 # 인코딩 설정
+    cache: false                    # ✅ 개발 중 캐시 비활성화 (핵심 추가)
+
+  # (선택) Hibernate가 생성한 SQL 로그를 보기 좋게 색상 출력
+  output:
+    ansi:
+      enabled: always
+
+logging:
+  level:
+    com.my.chat: DEBUG         # 프로젝트 패키지 로그 레벨 (INFO로 줄여도 됨)
+    org.hibernate.SQL: DEBUG   # 실행 SQL문
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # 바인딩 값 표시
+
+
