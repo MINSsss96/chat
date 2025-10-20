@@ -1,8 +1,13 @@
 package com.my.chat.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -12,8 +17,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Table(name = "users")
-
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Users {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,34 +31,38 @@ public class Users {
 
     private String phone;
 
-    private String dob; // 생년월일
+    private LocalDate dob;
 
-    private String age; // 나이
+    private Integer age; // int로 변경
 
     private String email;
 
     private String password;
 
-    private String address; // 주소
+    private String address;
 
-    private String location; // 위치
+    private String location;
 
-    private String careerLevel; // 경력 수준
+    private String careerLevel;
 
-    private String education; // 교육 수준
+    private String education;
 
-    private String position; // 직무
+    private String position;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
-    private Company company; // 연관된 회사
+    @JsonIgnore
+    private Company company;
 
-    @OneToMany(mappedBy = "users")
-    private List<Review> reviews; // 작성한 리뷰들
+    @OneToMany(mappedBy = "users", fetch = FetchType.LAZY)
+    @Builder.Default
+    @JsonIgnore
+    private List<Review> reviews = new ArrayList<>();
 
-    @OneToMany(mappedBy = "users")
-    private List<JobPosting> jobPostings; // 지원한 구직 공고들
+    @OneToMany(mappedBy = "users", fetch = FetchType.LAZY)
+    @Builder.Default
+    @JsonIgnore
+    private List<JobPosting> jobPostings = new ArrayList<>();
 
-    private String role; // 역할 (예: admin, user 등)
+    private String role;
 }
-
