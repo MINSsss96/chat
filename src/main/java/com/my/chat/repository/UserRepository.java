@@ -16,4 +16,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // sessionId로 유저 조회
     Optional<User> findBySessionId(String sessionId);
+
+
 }

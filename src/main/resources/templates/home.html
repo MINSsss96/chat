@@ -1,13 +1,277 @@
-<!-- src/main/resources/templates/home.html -->
 <!DOCTYPE html>
-<html lang="ko">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Home</title>
+  <title>HIREHUB</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Reset */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Noto Sans', sans-serif;
+    }
+
+    body {
+        background: #f9f9f9;
+        color: #333;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 50px;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+    }
+
+    header .logo {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    header nav a {
+        margin: 0 15px;
+        text-decoration: none;
+        color: #333;
+    }
+
+    header .auth a {
+        margin: 0 5px;
+    }
+
+    header .search {
+        display: flex;
+        align-items: center;
+    }
+
+    header .search input {
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+    }
+
+    header .search button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+
+    main {
+        padding: 30px 50px;
+    }
+
+    /* 공고 카드 */
+    .job-cards h2 {
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+
+    .cards-container {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        width: 220px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        cursor: pointer;
+    }
+
+    .card img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+    }
+
+    .card-content {
+        padding: 10px;
+    }
+
+    .card-content h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .card-content p {
+        font-size: 14px;
+        margin-bottom: 5px;
+        color: #555;
+    }
+
+    .card-content .location {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .card-content .date {
+        font-size: 12px;
+        text-align: right;
+        color: #aaa;
+    }
+
+    /* 인기 게시물 + 채팅 */
+    .board-chat {
+        display: flex;
+        gap: 40px;
+        margin-top: 40px;
+    }
+
+    .popular-board, .realtime-chat {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        flex: 1;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .popular-board ul {
+        list-style: none;
+    }
+
+    .popular-board li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .popular-board .author {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .popular-board .title {
+        flex: 1;
+        margin-left: 10px;
+    }
+
+    .popular-board .stats span {
+        margin-left: 10px;
+        font-size: 12px;
+        color: #888;
+    }
+
+    .realtime-chat .chat-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .realtime-chat .chat-box .message {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .realtime-chat input {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        width: 100%;
+    }
+
+    .realtime-chat button {
+        margin-top: 5px;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        background: #333;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    /* Footer */
+    footer {
+        text-align: center;
+        padding: 20px;
+        margin-top: 40px;
+        color: #999;
+        font-size: 14px;
+    }
+  </style>
 </head>
 <body>
-<h1>홈페이지</h1>
-<p>안녕하세요, <span th:text="${username}"></span>님!</p>
-<a href="/logout">로그아웃</a>
+<header>
+  <div class="logo">HIREHUB</div>
+  <nav>
+    <a href="#">채용정보</a>
+    <a href="#">자유게시판</a>
+  </nav>
+  <div class="auth">
+    <a href="#">로그인</a> | <a href="#">회원가입</a>
+  </div>
+  <div class="search">
+    <input type="text" placeholder="검색...">
+    <button><i class="fa fa-search"></i></button>
+  </div>
+</header>
+
+<main>
+  <!-- 공고 카드 섹션 -->
+  <section class="job-cards">
+    <h2>모두가 주목하는 공고</h2>
+    <div class="cards-container">
+      <div class="card" th:each="job : ${jobs}">
+        <img th:src="@{${job.image}}" alt="job">
+        <div class="card-content">
+          <h3 th:text="${job.company}">휴넷</h3>
+          <p th:text="${job.title}">백엔드 개발자 신입 / 경력 모집</p>
+          <p class="location" th:text="${job.location}">서울 강남구 | 신입/경력</p>
+          <div class="date" th:text="${job.date}">- 11.05(수)</div>
+          <i class="fa-regular fa-bookmark"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board-chat">
+    <!-- 인기 게시물 -->
+    <div class="popular-board">
+      <h2>인기 있는 게시물</h2>
+      <ul>
+        <li th:each="post : ${popularPosts}">
+          <div class="author"><i class="fa fa-user-circle"></i> <span th:text="${post.author}">홍길동</span></div>
+          <div class="title" th:text="${post.title}">취업을 어떻게 하면 좋을까요?</div>
+          <div class="stats">
+            <span><i class="fa fa-eye"></i> <span th:text="${post.views}">50</span></span>
+            <span><i class="fa fa-comment"></i> <span th:text="${post.comments}">50</span></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 실시간 채팅 -->
+    <div class="realtime-chat">
+      <h2>실시간 채팅</h2>
+      <div class="chat-box">
+        <div th:each="msg : ${chatMessages}">
+          <div class="message">
+            <i class="fa fa-user-circle"></i>
+            <span class="author" th:text="${msg.author}">익명1234</span>
+            <p class="text" th:text="${msg.content}">안녕하세요 반갑습니다.</p>
+          </div>
+        </div>
+        <input type="text" placeholder="메시지를 입력하세요.">
+        <button><i class="fa fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Footer
+</footer>
 </body>
 </html>

@@ -1,5 +1,7 @@
 package com.my.chat.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,6 +15,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Table(name = "job_postings")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class JobPosting {
 
     @Id
@@ -35,13 +38,13 @@ public class JobPosting {
 
     private String education;
 
-    // Many-to-one 관계: JobPosting은 하나의 회사에 속함
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
+    @JsonIgnore
     private Company company;
 
-    // Many-to-one 관계: JobPosting은 하나의 User에 속함 (하나의 공고에 한 명의 사용자가 지원)
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "users_id")
-    private Users users;
+    @JsonIgnore
+    private Users users; // 지원한 유저
 }
